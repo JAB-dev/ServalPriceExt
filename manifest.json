@@ -12,6 +12,9 @@
     "permissions": [
         "tabs","storage"
     ],
+    "host_permissions": [
+        "http://129.151.175.60:8001/*"
+    ],
 	"web_accessible_resources": [
 		{
 			"resources": [ "styling.css" ],

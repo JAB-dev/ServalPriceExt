@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageDiv = document.getElementById('install-update-message');
 
     if (reason === 'install' && messageDiv) {
-        messageDiv.textContent = "Welcome! Thanks for installing Serval Price Extension. Configure your preferences below.";
+        messageDiv.textContent = "Welcome! Thanks for installing Takealot Price Tracker. Configure your preferences below.";
         messageDiv.style.display = 'block';
     } else if (reason === 'update' && messageDiv) {
-        messageDiv.textContent = "Serval Price Extension has been updated! Check out the new small button option below.";
+        messageDiv.textContent = "Takealot Price Tracker has been updated!";
         messageDiv.style.display = 'block';
     }
 

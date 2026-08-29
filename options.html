@@ -20,14 +20,29 @@
             margin-bottom: 20px;
             font-size: 30px;
         }
-        select {
+        .setting-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        label {
+            font-size: 16px;
+            width: 180px;
+            text-align: right;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        select, input[type="checkbox"] {
             width: 200px;
         }
-        label{
-            font-size: 20px;
+        input[type="checkbox"] {
+            height: 18px;
+            margin: 0;
+            accent-color: #3a6ea5;
         }
-        .setting-group {
-            margin-bottom: 20px;
+        #install-update-message {
+            width: 396px;
+            box-sizing: border-box;
         }
     </style>
 </head>

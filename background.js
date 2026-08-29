@@ -9,7 +9,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     // Check if values already exist, and set defaults only if they don't
     chrome.storage.local.get(['enableLittleButton', 'theme'], (result) => {
         if (result.enableLittleButton === undefined) {
-            chrome.storage.local.set({ enableLittleButton: false });
+            chrome.storage.local.set({ enableLittleButton: true });
         }
         if (result.theme === undefined) {
             chrome.storage.local.set({ theme: 'modern' });
@@ -24,7 +24,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 async function fetchData(url) {
-    //we want to extract  the 8 digit code after PLID from the url and return https://www.servaltracker.com/products/PLIDXXXXXXXX/
+    //we want to extract the 8 digit code after PLID from the url and return the PLID
     //Loop through url and find the index of PLID
     for (let i = 0; i < url.length-5; i++) {
         if (url[i] === "P" && url[i + 1] === "L" && url[i + 2] === "I" && url[i + 3] === "D") {
@@ -34,7 +34,7 @@ async function fetchData(url) {
             for (let j = i + 4; j < i + 12; j++) {
                 code += url[j];
             }
-            return `https://www.servaltracker.com/products/PLID${code}/`;
+            return `PLID${code}`;
         }
     }
     //If we finish the for loop that means we did not find the index of PLID
@@ -46,9 +46,9 @@ async function fetchData(url) {
 const OnClickEventHandler = () => {
     chrome.tabs.query({active: true, lastFocusedWindow: true}, tabs => {
         let url = tabs[0].url;
-        fetchData(url).then(data => {
-            if (data != null) {
-               chrome.tabs.create({url: data});
+        fetchData(url).then(plid => {
+            if (plid != null) {
+                chrome.tabs.create({url: chrome.runtime.getURL(`history.html?plid=${plid}`)});
             }else{
                 alert("Doesn't seem to be a valid takealot url, ensure you have the product page open");
             }
@@ -60,5 +60,15 @@ const OnClickEventHandler = () => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.message === "ButtonClicked") {
         OnClickEventHandler();
+    } else if (request.message === "FetchPriceRange") {
+        const apiUrl = `http://129.151.175.60:8001/api/price-history?url=${encodeURIComponent(`https://www.takealot.com/p/${request.plid}`)}`;
+        fetch(apiUrl)
+            .then(resp => {
+                if (!resp.ok) throw new Error(`Proxy returned HTTP ${resp.status}`);
+                return resp.json();
+            })
+            .then(data => sendResponse({ ok: true, data }))
+            .catch(err => sendResponse({ ok: false, error: err.message }));
+        return true; // keep the message channel open for the async response
     }
 });
