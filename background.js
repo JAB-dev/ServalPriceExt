@@ -1,18 +1,30 @@
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if ( (tab.url.indexOf("takealot.com") > -1 ) && (tab.url.indexOf("PLID") > -1) ) {
-        chrome.tabs.sendMessage(tabId, {message: "OnTakealot"});
+    if (!tab || !tab.url) return;
+    if (changeInfo.status && changeInfo.status !== 'complete' && !changeInfo.url) return;
+    if (tab.url.indexOf("takealot.com") > -1 && tab.url.indexOf("PLID") > -1) {
+        chrome.tabs.sendMessage(tabId, {message: "OnTakealot"}, () => {
+            if (chrome.runtime.lastError) {
+                // content script not yet injected — ignore, ApplySettings also runs on load
+            }
+        });
     }
 }
 );
 
 chrome.runtime.onInstalled.addListener((details) => {
     // Check if values already exist, and set defaults only if they don't
-    chrome.storage.local.get(['enableLittleButton', 'theme'], (result) => {
+    chrome.storage.local.get(['enableLittleButton', 'theme', 'showPriceHistory', 'enableButton'], (result) => {
         if (result.enableLittleButton === undefined) {
-            chrome.storage.local.set({ enableLittleButton: false });
+            chrome.storage.local.set({ enableLittleButton: true });
         }
         if (result.theme === undefined) {
             chrome.storage.local.set({ theme: 'modern' });
+        }
+        if (result.showPriceHistory === undefined) {
+            chrome.storage.local.set({ showPriceHistory: false });
+        }
+        if (result.enableButton === undefined) {
+            chrome.storage.local.set({ enableButton: true });
         }
     });
     
@@ -24,7 +36,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 async function fetchData(url) {
-    //we want to extract  the 8 digit code after PLID from the url and return https://www.servaltracker.com/products/PLIDXXXXXXXX/
+    //we want to extract the 8 digit code after PLID from the url and return https://www.servaltracker.com/products/PLIDXXXXXXXX/
     //Loop through url and find the index of PLID
     for (let i = 0; i < url.length-5; i++) {
         if (url[i] === "P" && url[i + 1] === "L" && url[i + 2] === "I" && url[i + 3] === "D") {
@@ -32,9 +44,13 @@ async function fetchData(url) {
             //now we want to extract the 8 digit code after PLID
             let code = "";
             for (let j = i + 4; j < i + 12; j++) {
+                if (j >= url.length) break;
                 code += url[j];
             }
-            return `https://www.servaltracker.com/products/PLID${code}/`;
+            if (code.length === 8 && /^\d{8}$/.test(code)) {
+                return `https://www.servaltracker.com/products/PLID${code}/`;
+            }
+            return null;
         }
     }
     //If we finish the for loop that means we did not find the index of PLID
@@ -45,6 +61,7 @@ async function fetchData(url) {
 
 const OnClickEventHandler = () => {
     chrome.tabs.query({active: true, lastFocusedWindow: true}, tabs => {
+        if (!tabs[0]?.url) return;
         let url = tabs[0].url;
         fetchData(url).then(data => {
             if (data != null) {

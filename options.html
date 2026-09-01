@@ -1,51 +1,174 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Settings for price tracker</title>
+    <title>Settings — Takealot Price Tracker</title>
     <meta charset="utf-8">
     <style>
+        :root {
+            --bg: #1e1e1e;
+            --card: #2a2a2a;
+            --border: rgba(255,255,255,0.06);
+            --accent: #3a6ea5;
+            --text-primary: #f0f0f0;
+            --text-secondary: #aaa;
+            --text-muted: #8a9bb5;
+        }
         body {
-            font-family: sans-serif;
-            background-color: #1e1e1e;
-            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
             display: flex;
             flex-direction: column;
             align-items: center;
-            /* height: 100vh; */
-            min-width: 400px; /* For some reason the page no longer defaults to wide */
-            padding: 20px; /* Otherwise button is flush with edge which looks a little strange */
+            min-width: 440px;
+            padding: 36px 32px 40px;
             margin: 0;
         }
         h1 {
-            margin-bottom: 20px;
-            font-size: 30px;
+            margin: 0 0 8px 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
         }
-        select {
-            width: 200px;
+        .section {
+            width: 400px;
+            background: var(--card);
+            border-radius: 10px;
+            padding: 20px 22px;
+            margin-bottom: 14px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-top: 2px solid var(--accent);
         }
-        label{
-            font-size: 20px;
+        .section:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.07); }
+        .section h2 {
+            margin: 0 0 14px 0;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
         }
         .setting-group {
-            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            gap: 16px;
+            border-radius: 6px;
+            transition: background 150ms ease;
         }
+        .setting-group.sub-option {
+            margin-left: 14px;
+            padding: 8px 12px;
+            background: rgba(58,110,165,0.07);
+            border-radius: 7px;
+        }
+        #group-little-button { margin-bottom: 10px; }
+        .setting-group.sub-option {
+            /* keep hover padding consistent with parent negative margin */
+            margin-left: 4px;
+            margin-right: -10px;
+        }
+        .setting-group.sub-option.hidden { display: none; }
+        label {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #ddd;
+            flex: 1;
+            text-align: left;
+            margin: 0;
+            line-height: 1.3;
+        }
+        .setting-group.sub-option label { font-size: 13px; color: #ccc; }
+        select {
+            min-width: 155px;
+            max-width: 170px;
+            background: #1e1e1e;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 7px;
+            padding: 7px 28px 7px 10px;
+            font-size: 13px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23aaa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+        select:hover { border-color: #6a8fc0; }
+        select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(58,110,165,0.25); }
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            margin: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .setting-group:hover { background: rgba(255,255,255,0.02); border-radius: 6px; }
+        .setting-group.sub-option:hover { background: rgba(58,110,165,0.10); }
+        #install-update-message {
+            width: 400px;
+            box-sizing: border-box;
+            font-size: 13px;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: #1e2a3a;
+            border: 1px solid #2a3f5a;
+            border-radius: 7px;
+            color: #9bc4ea;
+        }
+        .footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 0.2px;
+        }
+        .footer a { color: #7fb3e0; text-decoration: none; }
+        .footer a:hover { text-decoration: underline; color: #9bc4ea; }
     </style>
 </head>
-
 <body>
     <h1>Settings</h1>
-    <div id="install-update-message" style="display: none; margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #2a2a2a;"></div>
-    <div class="setting-group">
-        <label for="theme">Select theme:</label>
-        <select id="theme">
-            <option value="modern">Modern Blue</option>
-            <option value="classic">Classic Yellow</option>
-        </select>
+    <div id="install-update-message" style="display: none;"></div>
+
+    <div class="section" id="section-button">
+        <h2>Serval Button</h2>
+        <div class="setting-group">
+            <label for="enable-button">Show Serval button:</label>
+            <input type="checkbox" id="enable-button">
+        </div>
+        <div class="setting-group sub-option" id="group-little-button">
+            <label for="little-button">Use small button:</label>
+            <input type="checkbox" id="little-button">
+        </div>
+        <div class="setting-group sub-option" id="group-theme">
+            <label for="theme">Theme:</label>
+            <select id="theme">
+                <option value="modern">Modern Blue</option>
+                <option value="classic">Classic Yellow</option>
+            </select>
+        </div>
     </div>
-    <div class="setting-group">
-        <label for="little-button">Use Small Button:</label>
-        <input type="checkbox" id="little-button">
+
+    <div class="section" id="section-price">
+        <h2>Other</h2>
+        <div class="setting-group">
+            <label for="show-price-history">Show price stats (min/max):</label>
+            <input type="checkbox" id="show-price-history">
+        </div>
     </div>
+    <div class="footer">Takealot Price Tracker v1.2.2 · <a href="https://github.com/JAB-dev/ServalPriceExt" target="_blank">GitHub</a></div>
     <script src="options.js"></script>
 </body>
 </html>
