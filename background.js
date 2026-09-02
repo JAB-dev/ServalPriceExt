@@ -1,7 +1,8 @@
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (!tab || !tab.url) return;
+    const url = changeInfo.url ?? tab?.url;
+    if (!url) return;
     if (changeInfo.status && changeInfo.status !== 'complete' && !changeInfo.url) return;
-    if (tab.url.indexOf("takealot.com") > -1 && tab.url.indexOf("PLID") > -1) {
+    if (url.indexOf("takealot.com") > -1 && url.indexOf("PLID") > -1) {
         chrome.tabs.sendMessage(tabId, {message: "OnTakealot"}, () => {
             if (chrome.runtime.lastError) {
                 // content script not yet injected — ignore, ApplySettings also runs on load
@@ -35,28 +36,15 @@ chrome.runtime.onInstalled.addListener((details) => {
     }
 });
 
-async function fetchData(url) {
-    //we want to extract the 8 digit code after PLID from the url and return https://www.servaltracker.com/products/PLIDXXXXXXXX/
-    //Loop through url and find the index of PLID
-    for (let i = 0; i < url.length-5; i++) {
-        if (url[i] === "P" && url[i + 1] === "L" && url[i + 2] === "I" && url[i + 3] === "D") {
-            //we found the index of PLID
-            //now we want to extract the 8 digit code after PLID
-            let code = "";
-            for (let j = i + 4; j < i + 12; j++) {
-                if (j >= url.length) break;
-                code += url[j];
-            }
-            if (code.length === 8 && /^\d{8}$/.test(code)) {
-                return `https://www.servaltracker.com/products/PLID${code}/`;
-            }
-            return null;
-        }
-    }
-    //If we finish the for loop that means we did not find the index of PLID
-    //so we return null 
-    return null;
+const extractPlid = (url) => {
+    const m = url.match(/PLID(\d{8})/);
+    return m ? `PLID${m[1]}` : null;
+};
 
+async function fetchData(url) {
+    const plid = extractPlid(url);
+    if (plid) return `https://www.servaltracker.com/products/${plid}/`;
+    return null;
 }
 
 const OnClickEventHandler = () => {
